@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useRoute } from 'wouter';
+import { useRoute, useLocation } from 'wouter';
 import { useTranslation } from 'react-i18next';
 import i18n from '../utils/i18n';
 import { User, FileText, Clock, DollarSign, Shield, ArrowLeft, Upload, Download, MapPin, Phone, Mail, Calendar, Briefcase, Building2, X, Trash2, GraduationCap, CheckCircle, CreditCard, Plus, Edit2, Globe, FileCheck, AlertCircle, Users, Home, Fingerprint, CheckCircle2, HelpCircle, ChevronRight, ChevronLeft, Camera, XCircle, Filter } from 'lucide-react';
@@ -538,6 +538,7 @@ function AdminImmigrationView({
 export default function EmployeeDetailPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const [, setLocation] = useLocation();
   const [match, params] = useRoute('/employees/:id');
   const [employee, setEmployee] = useState<Employee | null>(null);
   const [activeTab, setActiveTab] = useState('personal');
@@ -1417,7 +1418,7 @@ export default function EmployeeDetailPage() {
         {/* Gradient Background */}
         <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-primary/10 to-transparent rounded-2xl blur-3xl -z-10" />
         
-        <div className="flex items-start gap-4">
+        <div className="flex items-center justify-between gap-2 mb-4">
           <Button 
             variant="ghost" 
             size="icon" 
@@ -1427,6 +1428,19 @@ export default function EmployeeDetailPage() {
           <ArrowLeft size={20} />
         </Button>
         
+        <div className="ml-auto flex items-center gap-2">
+        {user?.role !== 'employee' && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setLocation(`/employees/${emp.id}/edit`)}
+            className="rounded-full"
+          >
+            <Edit2 size={14} className="mr-2 rtl:ml-2 rtl:mr-0" />
+            {t('common.edit')}
+          </Button>
+        )}
+
         {/* Delete Button - Only show for admins */}
         {user?.role !== 'employee' && (
           <Button 
@@ -1440,16 +1454,19 @@ export default function EmployeeDetailPage() {
           </Button>
         )}
           
-          <Card className="flex-1 border-0 bg-gradient-to-br from-card via-card/95 to-card/90 backdrop-blur-xl shadow-2xl overflow-hidden">
+        </div>
+        </div>
+        <div className="min-w-0">
+          <Card className="w-full border-0 bg-gradient-to-br from-card via-card/95 to-card/90 backdrop-blur-xl shadow-2xl overflow-hidden">
             <div className="relative">
               {/* Decorative gradient overlay */}
               <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
               
               <CardContent className="p-8 relative">
-                <div className="flex items-start gap-6">
+                <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6">
                   {/* Enhanced Avatar */}
                   <div className="relative group">
-                    <div className="w-28 h-28 rounded-2xl bg-gradient-to-br from-primary via-primary/80 to-primary/60 flex items-center justify-center text-4xl font-bold text-white shadow-lg shadow-primary/30 border-4 border-white/20 relative overflow-hidden">
+                    <div className="w-24 h-24 md:w-28 md:h-28 rounded-2xl bg-gradient-to-br from-primary via-primary/80 to-primary/60 flex items-center justify-center text-4xl font-bold text-white shadow-lg shadow-primary/30 border-4 border-white/20 relative overflow-hidden">
                       <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent" />
                       {(emp.avatar_url && emp.avatar_url !== `https://ui-avatars.com/api/?name=${emp.first_name}+${emp.last_name}`) ? (
                         <img src={emp.avatar_url} alt="" className="w-full h-full object-cover" />
@@ -1484,7 +1501,7 @@ export default function EmployeeDetailPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex justify-between items-start gap-4 mb-4">
                       <div className="flex-1 min-w-0">
-                        <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent mb-2" dir={i18n.language === 'ar' ? 'rtl' : 'ltr'}>
+                        <h1 className="text-2xl md:text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent mb-2" dir={i18n.language === 'ar' ? 'rtl' : 'ltr'}>
                           {getEmployeeDisplayName(emp)}
                         </h1>
                         <div className="flex items-center gap-3 flex-wrap">
@@ -1634,7 +1651,7 @@ export default function EmployeeDetailPage() {
                       group relative flex-shrink-0 flex flex-col items-center gap-2 px-4 py-3 rounded-xl
                       transition-all duration-300 ease-out
                       ${isActive 
-                        ? `bg-gradient-to-br ${tab.color} text-white shadow-lg shadow-primary/30 scale-105` 
+                        ? `bg-gradient-to-br ${tab.color} text-white shadow-lg shadow-primary/30` 
                         : 'bg-white/5 text-muted-foreground hover:bg-white/10 hover:text-foreground'
                       }
                       min-w-[100px] md:min-w-[120px]
@@ -1661,10 +1678,6 @@ export default function EmployeeDetailPage() {
                           ${isActive ? 'text-white scale-110' : 'text-muted-foreground group-hover:text-foreground'}
                         `}
                       />
-                      {/* Active Pulse Effect */}
-                      {isActive && (
-                        <div className="absolute inset-0 rounded-xl bg-white/30 animate-ping opacity-75" />
-                      )}
                     </div>
                     
                     {/* Label */}

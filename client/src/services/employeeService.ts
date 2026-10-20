@@ -275,7 +275,48 @@ function mapEmployeeToSupabase(employee: any): Partial<SupabaseEmployee & { comp
   return mapped;
 }
 
+/** Turn a Supabase 409 into a message that names the conflicting field. */
+export function employeeConflictMessage(error: unknown): string | null {
+  const response = (error as { response?: { status?: number; data?: { message?: string; details?: string; hint?: string } } })?.response;
+  if (response?.status !== 409) return null;
+  const data = response.data || {};
+  const blob = `${data.message || ''} ${data.details || ''} ${data.hint || ''}`;
+  if (/email/i.test(blob)) {
+    return 'An employee with this email already exists. Use a different email.';
+  }
+  if (/employee_id|external_id/i.test(blob)) {
+    return 'This employee code is already assigned to another employee.';
+  }
+  return data.details || data.message || 'This employee already exists (duplicate email or employee code).';
+}
+
 export const employeeService = {
+  /**
+   * Check if an email is already used by another employee.
+   */
+  async checkEmailExists(email: string, excludeEmployeeId?: string): Promise<boolean> {
+    try {
+      const value = email.trim();
+      if (!value) return false;
+
+      const response = await adminApi.get('/employees', {
+        params: {
+          select: 'id,email',
+          email: `eq.${value}`,
+          limit: 1
+        }
+      });
+
+      const found = Array.isArray(response.data) ? response.data[0] : null;
+      if (!found) return false;
+      if (excludeEmployeeId && found.id === excludeEmployeeId) return false;
+      return true;
+    } catch (error) {
+      console.error('Error checking email:', error);
+      return false;
+    }
+  },
+
   /**
    * Check if a fingerprint machine code (external_id or employee_id) already exists
    * @param machineCode The fingerprint machine code to check
@@ -379,6 +420,8 @@ export const employeeService = {
       throw new Error('Failed to create employee');
     } catch (error) {
       console.error('Error creating employee:', error);
+      const conflict = employeeConflictMessage(error);
+      if (conflict) throw new Error(conflict);
       throw error;
     }
   },

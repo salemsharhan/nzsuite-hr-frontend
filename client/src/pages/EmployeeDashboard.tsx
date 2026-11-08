@@ -187,7 +187,7 @@ export default function EmployeeDashboard() {
       setRecentTimesheets(recentTimesheetEntries);
     } catch (error) {
       console.error('Failed to load dashboard data:', error);
-      toast.error('Failed to load dashboard data');
+      toast.error(t('portal.text.failed_to_load_dashboard_data'));
     } finally {
       setLoading(false);
     }
@@ -196,7 +196,7 @@ export default function EmployeeDashboard() {
   const handleRequestSubmitted = () => {
     // Refresh dashboard data after request submission
     loadDashboardData();
-    toast.success('Request submitted successfully!');
+    toast.success(t('portal.text.request_submitted_successfully'));
   };
 
   const loadTodayTimesheet = async () => {
@@ -465,7 +465,7 @@ export default function EmployeeDashboard() {
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-semibold text-foreground">{t('employeeDashboard.upcomingLeaves')}</h2>
               <a href="/self-service/leaves" className="text-xs text-primary hover:underline font-medium">
-                View All
+                {t('portal.text.view_all')}
               </a>
             </div>
             <div className="space-y-2">
@@ -493,7 +493,7 @@ export default function EmployeeDashboard() {
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-semibold text-foreground">{t('employeeDashboard.recentTimesheets')}</h2>
               <a href="/self-service/timesheet" className="text-xs text-primary hover:underline font-medium">
-                View All
+                {t('portal.text.view_all')}
               </a>
             </div>
             <div className="space-y-2">
@@ -527,9 +527,9 @@ export default function EmployeeDashboard() {
         {/* Recent Payslips */}
         <div className="bg-card border border-border rounded-2xl p-4 shadow-sm">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-semibold text-foreground">Recent Payslips</h2>
+            <h2 className="text-base font-semibold text-foreground">{t('portal.text.recent_payslips')}</h2>
             <a href="/self-service/payslips" className="text-xs text-primary hover:underline font-medium">
-              View All
+              {t('portal.text.view_all')}
             </a>
           </div>
 
@@ -577,9 +577,9 @@ export default function EmployeeDashboard() {
         {/* My Requests */}
         <div className="bg-card border border-border rounded-2xl p-4 shadow-sm">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-semibold text-foreground">My Requests</h2>
+            <h2 className="text-base font-semibold text-foreground">{t('portal.text.my_requests')}</h2>
             <a href="/self-service/requests" className="text-xs text-primary hover:underline font-medium">
-              View All
+              {t('portal.text.view_all')}
             </a>
           </div>
 
@@ -639,7 +639,7 @@ export default function EmployeeDashboard() {
             )}
             {todayTimesheet.task_type && (
               <div className="text-xs md:text-sm">
-                <span className="text-muted-foreground">Type: </span>
+                <span className="text-muted-foreground">{t('portal.text.type')} </span>
                 <span>{todayTimesheet.task_type}</span>
               </div>
             )}
@@ -691,7 +691,7 @@ export default function EmployeeDashboard() {
               onChange={(e) => setTimesheetForm({ ...timesheetForm, hours_worked: parseFloat(e.target.value) || 0 })}
               placeholder="8.5"
             />
-            <p className="text-xs text-muted-foreground">Enter hours worked today (e.g., 8.5 for 8 hours 30 minutes)</p>
+            <p className="text-xs text-muted-foreground">{t('portal.text.enter_hours_worked_today_e_g_8_5_for_8_hours_30_minutes')}</p>
           </div>
 
           <div className="space-y-2">
@@ -699,7 +699,7 @@ export default function EmployeeDashboard() {
             <Input
               value={timesheetForm.project_name || ''}
               onChange={(e) => setTimesheetForm({ ...timesheetForm, project_name: e.target.value })}
-              placeholder="Project name (optional)"
+              placeholder={t('portal.text.project_name_optional')}
             />
           </div>
 
@@ -710,16 +710,16 @@ export default function EmployeeDashboard() {
               onValueChange={(value) => setTimesheetForm({ ...timesheetForm, task_type: value })}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Select task type (optional)" />
+                <SelectValue placeholder={t('portal.text.select_task_type_optional')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Development">Development</SelectItem>
-                <SelectItem value="Meeting">Meeting</SelectItem>
-                <SelectItem value="Support">Support</SelectItem>
-                <SelectItem value="Testing">Testing</SelectItem>
-                <SelectItem value="Documentation">Documentation</SelectItem>
-                <SelectItem value="Training">Training</SelectItem>
-                <SelectItem value="Other">Other</SelectItem>
+                <SelectItem value="Development">{t('portal.text.development')}</SelectItem>
+                <SelectItem value="Meeting">{t('portal.text.meeting')}</SelectItem>
+                <SelectItem value="Support">{t('portal.text.support')}</SelectItem>
+                <SelectItem value="Testing">{t('portal.text.testing')}</SelectItem>
+                <SelectItem value="Documentation">{t('portal.text.documentation')}</SelectItem>
+                <SelectItem value="Training">{t('portal.text.training')}</SelectItem>
+                <SelectItem value="Other">{t('portal.text.other')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -729,7 +729,7 @@ export default function EmployeeDashboard() {
             <Textarea
               value={timesheetForm.description || ''}
               onChange={(e) => setTimesheetForm({ ...timesheetForm, description: e.target.value })}
-              placeholder="What work did you do today? (optional)"
+              placeholder={t('portal.text.what_work_did_you_do_today_optional')}
               rows={4}
             />
           </div>
@@ -740,7 +740,7 @@ export default function EmployeeDashboard() {
               onClick={() => setIsTimesheetModalOpen(false)}
               className="flex-1"
             >
-              Cancel
+              {t('portal.text.cancel')}
             </Button>
             <Button
               onClick={handleSaveTimesheet}
@@ -757,7 +757,7 @@ export default function EmployeeDashboard() {
                 className="flex-1"
               >
                 <Send className="w-4 h-4 mr-2" />
-                Save & Submit
+                {t('portal.text.save_submit')}
               </Button>
             )}
           </div>

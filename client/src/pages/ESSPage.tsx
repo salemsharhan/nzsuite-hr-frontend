@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect } from 'react';
 import { Clock, Calendar, DollarSign, FileText, Send, Download } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, Button, Badge } from '../components/common/UIComponents';
@@ -5,6 +6,8 @@ import { essService } from '../services/essService';
 import { leaveService } from '../services/leaveService';
 
 export default function ESSPage() {
+  const { t } = useTranslation();
+  const employeeName = (() => { try { const d = JSON.parse(sessionStorage.getItem('employee_data') || 'null'); return d ? [d.first_name, d.last_name].filter(Boolean).join(' ') : ''; } catch { return ''; } })();
   const [stats, setStats] = useState({
     checkInTime: '--:--',
     leaveBalance: 0,
@@ -50,11 +53,11 @@ export default function ESSPage() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold font-heading">My Dashboard</h1>
-          <p className="text-muted-foreground">Welcome back, Sarah</p>
+          <h1 className="text-3xl font-bold font-heading">{t('portal.text.my_dashboard')}</h1>
+          <p className="text-muted-foreground">{employeeName ? t('portal.welcomeNamed', { name: employeeName }) : t('portal.welcome')}</p>
         </div>
         <Button className="gap-2" onClick={() => window.location.href = '/leaves'}>
-          <Send size={16} /> Request Leave
+          <Send size={16} /> {t('portal.text.request_leave')}
         </Button>
       </div>
 
@@ -66,7 +69,7 @@ export default function ESSPage() {
               <Clock size={24} />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Check-in Time</p>
+              <p className="text-sm text-muted-foreground">{t('portal.text.check_in_time')}</p>
               <p className="text-2xl font-bold font-mono">{stats.checkInTime}</p>
             </div>
           </CardContent>
@@ -77,7 +80,7 @@ export default function ESSPage() {
               <Calendar size={24} />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Leave Balance</p>
+              <p className="text-sm text-muted-foreground">{t('portal.text.leave_balance')}</p>
               <p className="text-2xl font-bold font-mono">{stats.leaveBalance} Days</p>
             </div>
           </CardContent>
@@ -88,7 +91,7 @@ export default function ESSPage() {
               <DollarSign size={24} />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Next Payday</p>
+              <p className="text-sm text-muted-foreground">{t('portal.text.next_payday')}</p>
               <p className="text-2xl font-bold font-mono">{stats.nextPayday}</p>
             </div>
           </CardContent>
@@ -99,7 +102,7 @@ export default function ESSPage() {
               <FileText size={24} />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Pending Requests</p>
+              <p className="text-sm text-muted-foreground">{t('portal.text.pending_requests')}</p>
               <p className="text-2xl font-bold font-mono">{stats.pendingRequests}</p>
             </div>
           </CardContent>
@@ -109,7 +112,7 @@ export default function ESSPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Payslips */}
         <Card>
-          <CardHeader><CardTitle>Recent Payslips</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{t('portal.text.recent_payslips')}</CardTitle></CardHeader>
           <CardContent>
             <div className="space-y-3">
               {payslips.map((slip, i) => (
@@ -132,13 +135,13 @@ export default function ESSPage() {
 
         {/* My Requests */}
         <Card>
-          <CardHeader><CardTitle>My Requests</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{t('portal.text.my_requests')}</CardTitle></CardHeader>
           <CardContent>
             <div className="space-y-3">
               {loading ? (
-                <div className="text-center py-4 text-muted-foreground">Loading...</div>
+                <div className="text-center py-4 text-muted-foreground">{t('portal.text.loading')}</div>
               ) : requests.length === 0 ? (
-                <div className="text-center py-4 text-muted-foreground">No recent requests.</div>
+                <div className="text-center py-4 text-muted-foreground">{t('portal.text.no_recent_requests')}</div>
               ) : requests.slice(0, 5).map((req, i) => (
                 <div key={i} className="flex items-center justify-between p-4 bg-white/5 rounded-lg">
                   <div>

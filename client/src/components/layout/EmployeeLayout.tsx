@@ -95,7 +95,7 @@ export const EmployeeLayout = ({ children }: { children: React.ReactNode }) => {
             <button 
               onClick={toggleLanguage}
               className="p-2 hover:bg-muted rounded-full text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5"
-              title={`Switch to ${language === 'en' ? 'Arabic' : 'English'}`}
+              title={language === 'en' ? t('portal.text.switch_to_arabic') : t('portal.text.switch_to_english')}
             >
               <Globe size={16} />
               <span className="text-xs font-medium uppercase">{language}</span>
@@ -105,7 +105,7 @@ export const EmployeeLayout = ({ children }: { children: React.ReactNode }) => {
               <button 
                 onClick={toggleTheme}
                 className="p-2 hover:bg-muted rounded-full text-muted-foreground hover:text-foreground transition-colors"
-                title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                title={theme === 'dark' ? t('portal.text.switch_to_light_mode') : t('portal.text.switch_to_dark_mode')}
               >
                 {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
               </button>
@@ -173,28 +173,27 @@ export const EmployeeLayout = ({ children }: { children: React.ReactNode }) => {
 
       {/* Bottom Navigation Bar - Mobile App Style */}
       <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-md border-t border-border safe-area-bottom">
-        <div className="flex items-center justify-around h-16 px-2">
+        <div className="flex items-stretch justify-around h-[68px] px-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href, item.exact);
             return (
               <Link key={item.href} href={item.href}>
                 <div className={cn(
-                  "flex flex-col items-center justify-center gap-1 px-4 py-2 rounded-lg transition-all cursor-pointer min-w-[60px]",
+                  "flex flex-col items-center justify-center gap-0.5 py-1.5 min-w-0 flex-1 transition-all cursor-pointer",
                   active 
                     ? "text-primary" 
                     : "text-muted-foreground hover:text-foreground"
                 )}>
-                  <Icon className={cn("w-5 h-5 transition-colors", active && "text-primary")} />
+                  <span className={cn("flex h-7 w-14 items-center justify-center rounded-full transition-colors", active && "bg-primary/10")}>
+                    <Icon className={cn("w-5 h-5 transition-colors", active && "text-primary")} />
+                  </span>
                   <span className={cn(
-                    "text-[10px] font-medium transition-colors",
+                    "max-w-full truncate text-[11px] font-medium leading-tight transition-colors",
                     active && "text-primary"
                   )}>
                     {item.label}
                   </span>
-                  {active && (
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full" />
-                  )}
                 </div>
               </Link>
             );

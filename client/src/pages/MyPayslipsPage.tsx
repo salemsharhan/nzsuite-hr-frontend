@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { formatMonthYear } from '../utils/portalText';
 import { useState, useEffect } from 'react';
 import { Download, Eye, FileText } from 'lucide-react';
 import { selfServiceApi, Payslip } from '../services/selfServiceApi';
@@ -5,6 +7,7 @@ import { EmptyState } from '../components/common/EmptyState';
 import { toast } from 'sonner';
 
 export default function MyPayslipsPage() {
+  const { t, i18n } = useTranslation();
   const [payslips, setPayslips] = useState<Payslip[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -19,7 +22,7 @@ export default function MyPayslipsPage() {
       setPayslips(data);
     } catch (error) {
       console.error('Failed to load payslips:', error);
-      toast.error('Failed to load payslips');
+      toast.error(t('portal.text.failed_to_load_payslips'));
     } finally {
       setLoading(false);
     }
@@ -28,10 +31,10 @@ export default function MyPayslipsPage() {
   const handleDownload = async (payslip: Payslip) => {
     try {
       await selfServiceApi.downloadPayslip(payslip.id);
-      toast.success(`Downloading payslip for ${payslip.month}`);
+      toast.success(`Downloading payslip for ${formatMonthYear(payslip.month, i18n.language)}`);
     } catch (error) {
       console.error('Failed to download payslip:', error);
-      toast.error('Failed to download payslip');
+      toast.error(t('portal.text.failed_to_download_payslip'));
     }
   };
 
@@ -47,8 +50,8 @@ export default function MyPayslipsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-foreground">My Payslips</h1>
-        <p className="text-muted-foreground mt-1">View and download your salary payslips</p>
+        <h1 className="text-3xl font-bold text-foreground">{t('portal.text.my_payslips')}</h1>
+        <p className="text-muted-foreground mt-1">{t('portal.text.view_and_download_your_salary_payslips')}</p>
       </div>
 
       {/* Payslips List */}
@@ -74,24 +77,24 @@ export default function MyPayslipsPage() {
 
               <div className="space-y-3">
                 <div>
-                  <h3 className="font-semibold text-foreground text-lg">{payslip.month}</h3>
+                  <h3 className="font-semibold text-foreground text-lg">{formatMonthYear(payslip.month, i18n.language)}</h3>
                 </div>
 
                 <div className="space-y-2 py-3 border-y border-border">
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Gross Salary:</span>
+                    <span className="text-muted-foreground">{t('portal.text.gross_salary')}</span>
                     <span className="font-medium text-foreground">
                       ${payslip.grossSalary.toLocaleString()}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Deductions:</span>
+                    <span className="text-muted-foreground">{t('portal.text.deductions')}</span>
                     <span className="font-medium text-red-500">
                       -${payslip.deductions.toLocaleString()}
                     </span>
                   </div>
                   <div className="flex justify-between text-base pt-2 border-t border-border">
-                    <span className="font-semibold text-foreground">Net Salary:</span>
+                    <span className="font-semibold text-foreground">{t('portal.text.net_salary')}</span>
                     <span className="font-bold text-primary">
                       ${payslip.netSalary.toLocaleString()}
                     </span>
@@ -104,14 +107,14 @@ export default function MyPayslipsPage() {
                     className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-muted hover:bg-muted/70 rounded-lg transition-colors text-sm font-medium text-foreground"
                   >
                     <Eye className="w-4 h-4" />
-                    View
+                    {t('portal.text.view')}
                   </button>
                   <button
                     onClick={() => handleDownload(payslip)}
                     className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg transition-colors text-sm font-medium"
                   >
                     <Download className="w-4 h-4" />
-                    Download
+                    {t('portal.text.download')}
                   </button>
                 </div>
               </div>
@@ -124,7 +127,7 @@ export default function MyPayslipsPage() {
       {payslips.length > 0 && (
         <div className="bg-primary/10 border border-primary/20 rounded-xl p-4">
           <p className="text-sm text-foreground">
-            <span className="font-semibold">Note:</span> Payslips are generated on the last working day of each month. 
+            <span className="font-semibold">{t('portal.text.note')}</span> Payslips are generated on the last working day of each month. 
             If you notice any discrepancies, please submit a "Payslip Inquiry" request through the Self Service portal.
           </p>
         </div>

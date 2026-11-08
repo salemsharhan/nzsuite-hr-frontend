@@ -79,6 +79,7 @@ export const REQUEST_CATEGORIES: RequestCategory[] = [
             conditionalRequired: (formData) => formData.leaveType === 'sick',
             dependsOn: { field: 'leaveType', value: 'sick' },
             fileConfig: {
+              multiple: true,
               allowedTypes: ['.pdf', '.jpg', '.png'],
               maxSize: 5
             }
@@ -208,6 +209,7 @@ export const REQUEST_CATEGORIES: RequestCategory[] = [
             label: 'Supporting Document',
             type: 'file',
             fileConfig: {
+              multiple: true,
               allowedTypes: ['.pdf', '.jpg', '.png'],
               maxSize: 5
             }
@@ -306,6 +308,7 @@ export const REQUEST_CATEGORIES: RequestCategory[] = [
             type: 'file',
             required: true,
             fileConfig: {
+              multiple: true,
               allowedTypes: ['.pdf', '.jpg', '.png'],
               maxSize: 5
             }
@@ -352,6 +355,7 @@ export const REQUEST_CATEGORIES: RequestCategory[] = [
             conditionalRequired: (formData) => formData.fieldType === 'bank',
             dependsOn: { field: 'fieldType', value: 'bank' },
             fileConfig: {
+              multiple: true,
               allowedTypes: ['.pdf', '.jpg', '.png'],
               maxSize: 5
             }

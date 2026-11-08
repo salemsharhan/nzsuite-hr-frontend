@@ -125,65 +125,65 @@ export default function EmployeeLeavesPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold font-heading">{t('leaves.myLeaves') || 'My Leaves'}</h1>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-bold font-heading">{t('leaves.myLeaves') || 'My Leaves'}</h1>
           <p className="text-muted-foreground mt-1">
             {t('leaves.myLeavesDesc') || 'View your leave balance and manage leave requests'}
           </p>
         </div>
-        <Button onClick={() => setIsRequestModalOpen(true)} className="gap-2">
+        <Button onClick={() => setIsRequestModalOpen(true)} className="w-full gap-2 whitespace-nowrap sm:w-auto">
           <Plus size={16} />
           {t('leaves.newRequest') || 'New Request'}
         </Button>
       </div>
 
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <Card className="bg-gradient-to-br from-blue-500/10 to-blue-600/5 border-blue-500/20">
-          <CardContent className="p-4">
+          <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">{t('leaves.totalRequests') || 'Total Requests'}</p>
-                <p className="text-2xl font-bold mt-1">{stats.totalRequests}</p>
+                <p className="text-2xl font-bold mt-1 tabular-nums">{stats.totalRequests}</p>
               </div>
-              <FileText className="w-8 h-8 text-blue-500" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background/70"><FileText className="h-5 w-5 text-blue-500" /></span>
             </div>
           </CardContent>
         </Card>
 
         <Card className="bg-gradient-to-br from-yellow-500/10 to-yellow-600/5 border-yellow-500/20">
-          <CardContent className="p-4">
+          <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">{t('leaves.pending') || 'Pending'}</p>
-                <p className="text-2xl font-bold mt-1">{stats.pending}</p>
+                <p className="text-2xl font-bold mt-1 tabular-nums">{stats.pending}</p>
               </div>
-              <Clock className="w-8 h-8 text-yellow-500" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background/70"><Clock className="h-5 w-5 text-yellow-500" /></span>
             </div>
           </CardContent>
         </Card>
 
         <Card className="bg-gradient-to-br from-emerald-500/10 to-emerald-600/5 border-emerald-500/20">
-          <CardContent className="p-4">
+          <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">{t('leaves.approved') || 'Approved'}</p>
-                <p className="text-2xl font-bold mt-1">{stats.approved}</p>
+                <p className="text-2xl font-bold mt-1 tabular-nums">{stats.approved}</p>
               </div>
-              <CheckCircle className="w-8 h-8 text-emerald-500" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background/70"><CheckCircle className="h-5 w-5 text-emerald-500" /></span>
             </div>
           </CardContent>
         </Card>
 
         <Card className="bg-gradient-to-br from-red-500/10 to-red-600/5 border-red-500/20">
-          <CardContent className="p-4">
+          <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">{t('leaves.rejected') || 'Rejected'}</p>
-                <p className="text-2xl font-bold mt-1">{stats.rejected}</p>
+                <p className="text-2xl font-bold mt-1 tabular-nums">{stats.rejected}</p>
               </div>
-              <XCircle className="w-8 h-8 text-red-500" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background/70"><XCircle className="h-5 w-5 text-red-500" /></span>
             </div>
           </CardContent>
         </Card>
@@ -205,7 +205,7 @@ export default function EmployeeLeavesPage() {
                 <div className="flex items-center justify-between">
                   <h3 className="font-semibold text-blue-400">{t('leaves.annualLeave') || 'Annual Leave'}</h3>
                   <Badge variant="outline" className="bg-blue-500/20 text-blue-400 border-blue-500/30">
-                    AL
+                    {t('leaves.codeAnnual')}
                   </Badge>
                 </div>
                 <div className="space-y-1 mt-3">
@@ -248,7 +248,7 @@ export default function EmployeeLeavesPage() {
                 <div className="flex items-center justify-between">
                   <h3 className="font-semibold text-red-400">{t('leaves.sickLeave') || 'Sick Leave'}</h3>
                   <Badge variant="outline" className="bg-red-500/20 text-red-400 border-red-500/30">
-                    SL
+                    {t('leaves.codeSick')}
                   </Badge>
                 </div>
                 <div className="space-y-1 mt-3">
@@ -276,7 +276,7 @@ export default function EmployeeLeavesPage() {
                 <div className="flex items-center justify-between">
                   <h3 className="font-semibold text-orange-400">{t('leaves.emergencyLeave') || 'Emergency Leave'}</h3>
                   <Badge variant="outline" className="bg-orange-500/20 text-orange-400 border-orange-500/30">
-                    EL
+                    {t('leaves.codeEmergency')}
                   </Badge>
                 </div>
                 <div className="space-y-1 mt-3">

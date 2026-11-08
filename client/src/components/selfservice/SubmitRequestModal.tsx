@@ -1,11 +1,13 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { ModalEnhanced } from '../common/ModalEnhanced';
 import { Stepper } from '../common/Stepper';
-import { DynamicForm, FieldConfig } from '../common/DynamicForm';
-import { REQUEST_CATEGORIES, RequestCategory, RequestType, getRequestTypeById } from '../../config/selfServiceRequests';
+import { DynamicForm } from '../common/DynamicForm';
+import { REQUEST_CATEGORIES, RequestCategory, RequestType } from '../../config/selfServiceRequests';
 import { selfServiceApi } from '../../services/selfServiceApi';
-import { toast } from 'sonner';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { makeTx } from '../../utils/portalText';
+import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react';
 
 interface SubmitRequestModalProps {
   isOpen: boolean;
@@ -14,6 +16,10 @@ interface SubmitRequestModalProps {
 }
 
 export const SubmitRequestModal = ({ isOpen, onClose, onSuccess }: SubmitRequestModalProps) => {
+  const { t, i18n } = useTranslation();
+  const tx = makeTx(t);
+  const isRtl = i18n.language === 'ar';
+
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedCategory, setSelectedCategory] = useState<RequestCategory | null>(null);
   const [selectedRequestType, setSelectedRequestType] = useState<RequestType | null>(null);
@@ -22,9 +28,9 @@ export const SubmitRequestModal = ({ isOpen, onClose, onSuccess }: SubmitRequest
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const steps = [
-    { id: 1, title: 'Category', description: 'Choose category' },
-    { id: 2, title: 'Request Type', description: 'Select type' },
-    { id: 3, title: 'Details', description: 'Fill form' }
+    { id: 1, title: t('portal.text.category'), description: t('portal.text.choose_category') },
+    { id: 2, title: t('portal.text.request_type'), description: t('portal.text.select_type') },
+    { id: 3, title: t('portal.text.details'), description: t('portal.text.fill_form') }
   ];
 
   const handleCategorySelect = (category: RequestCategory) => {
@@ -41,12 +47,11 @@ export const SubmitRequestModal = ({ isOpen, onClose, onSuccess }: SubmitRequest
 
   const handleFormChange = (key: string, value: any) => {
     setFormData(prev => ({ ...prev, [key]: value }));
-    // Clear error for this field
     if (formErrors[key]) {
       setFormErrors(prev => {
-        const newErrors = { ...prev };
-        delete newErrors[key];
-        return newErrors;
+        const next = { ...prev };
+        delete next[key];
+        return next;
       });
     }
   };
@@ -55,27 +60,25 @@ export const SubmitRequestModal = ({ isOpen, onClose, onSuccess }: SubmitRequest
     if (!selectedRequestType) return false;
 
     const errors: Record<string, string> = {};
-    
+
     selectedRequestType.fields.forEach(field => {
       const value = formData[field.key];
-      const isRequired = field.conditionalRequired 
+      const isRequired = field.conditionalRequired
         ? field.conditionalRequired(formData)
         : field.required;
+      const isEmpty = !value || (Array.isArray(value) && value.length === 0);
 
-      if (isRequired && (!value || (Array.isArray(value) && value.length === 0))) {
-        errors[field.key] = `${field.label} is required`;
+      if (isRequired && isEmpty) {
+        errors[field.key] = t('portal.fieldRequired', { field: tx(field.label) });
       }
 
-      // Additional validation
-      if (value && field.validation) {
-        if (field.type === 'number') {
-          const numValue = Number(value);
-          if (field.validation.min !== undefined && numValue < field.validation.min) {
-            errors[field.key] = `Minimum value is ${field.validation.min}`;
-          }
-          if (field.validation.max !== undefined && numValue > field.validation.max) {
-            errors[field.key] = `Maximum value is ${field.validation.max}`;
-          }
+      if (!isEmpty && field.validation && field.type === 'number') {
+        const numValue = Number(value);
+        if (field.validation.min !== undefined && numValue < field.validation.min) {
+          errors[field.key] = t('portal.minValue', { min: field.validation.min });
+        }
+        if (field.validation.max !== undefined && numValue > field.validation.max) {
+          errors[field.key] = t('portal.maxValue', { max: field.validation.max });
         }
       }
     });
@@ -84,33 +87,16 @@ export const SubmitRequestModal = ({ isOpen, onClose, onSuccess }: SubmitRequest
     return Object.keys(errors).length === 0;
   };
 
-  const handleSubmit = async () => {
-    if (!validateForm() || !selectedRequestType || !selectedCategory) return;
-
-    try {
-      setIsSubmitting(true);
-      await selfServiceApi.createRequest({
-        typeId: selectedRequestType.id,
-        categoryId: selectedCategory.id,
-        formData
-      });
-
-      onSuccess();
-      handleClose();
-    } catch (error) {
-      console.error('Failed to submit request:', error);
-      toast.error('Failed to submit request. Please try again.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleClose = () => {
+  const resetAll = () => {
     setCurrentStep(1);
     setSelectedCategory(null);
     setSelectedRequestType(null);
     setFormData({});
     setFormErrors({});
+  };
+
+  const handleClose = () => {
+    resetAll();
     onClose();
   };
 
@@ -126,123 +112,149 @@ export const SubmitRequestModal = ({ isOpen, onClose, onSuccess }: SubmitRequest
     }
   };
 
+  const handleSubmit = async () => {
+    if (!validateForm() || !selectedRequestType || !selectedCategory) return;
+
+    try {
+      setIsSubmitting(true);
+      await selfServiceApi.createRequest({
+        typeId: selectedRequestType.id,
+        categoryId: selectedCategory.id,
+        formData
+      });
+      toast.success(t('portal.requestSubmitted'));
+      onSuccess();
+      handleClose();
+    } catch (error) {
+      console.error('Failed to submit request:', error);
+      const message = error instanceof Error && error.message ? error.message : t('portal.text.failed_to_submit_request_please_try_again');
+      toast.error(message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const BackIcon = isRtl ? ArrowRight : ArrowLeft;
+  const ForwardIcon = isRtl ? ArrowLeft : ArrowRight;
+
   return (
-    <ModalEnhanced
-      isOpen={isOpen}
-      onClose={handleClose}
-      size="xl"
-      className="max-h-[90vh]"
-    >
-      <div className="p-6">
-        {/* Stepper */}
-        <Stepper steps={steps} currentStep={currentStep} className="mb-8" />
+    <ModalEnhanced isOpen={isOpen} onClose={handleClose} size="xl" className="max-h-[90vh]">
+      <div className="flex max-h-[90vh] flex-col">
+        {/* Progress */}
+        <div className="border-b border-border px-6 pb-5 pt-6">
+          <Stepper steps={steps} currentStep={currentStep} />
+        </div>
 
-        {/* Step 1: Category Selection */}
-        {currentStep === 1 && (
-          <div>
-            <h3 className="text-xl font-semibold text-foreground mb-2">Choose Request Category</h3>
-            <p className="text-sm text-muted-foreground mb-6">
-              Select the category that best matches your request
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {REQUEST_CATEGORIES.map(category => {
-                const Icon = category.icon;
-                return (
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto px-6 py-6">
+          {currentStep === 1 && (
+            <section>
+              <h3 className="text-lg font-semibold text-foreground">{t('portal.chooseCategoryTitle')}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{t('portal.chooseCategoryDesc')}</p>
+              <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
+                {REQUEST_CATEGORIES.map(category => {
+                  const Icon = category.icon;
+                  return (
+                    <button
+                      key={category.id}
+                      type="button"
+                      onClick={() => handleCategorySelect(category)}
+                      className="group flex items-start gap-4 rounded-xl border border-border bg-card p-4 text-start transition-all hover:border-primary/50 hover:shadow-sm"
+                    >
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 transition-colors group-hover:bg-primary/15">
+                        <Icon className="h-5 w-5 text-primary" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold text-foreground">{tx(category.title)}</span>
+                        <span className="mt-0.5 block text-sm text-muted-foreground">{tx(category.description)}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {currentStep === 2 && selectedCategory && (
+            <section>
+              <h3 className="text-lg font-semibold text-foreground">{t('portal.chooseTypeTitle')}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{t('portal.chooseTypeDesc')}</p>
+              <div className="mt-5 grid grid-cols-1 gap-2.5">
+                {selectedCategory.requestTypes.map(requestType => (
                   <button
-                    key={category.id}
-                    onClick={() => handleCategorySelect(category)}
-                    className="flex items-start gap-4 p-4 bg-muted/50 hover:bg-muted border border-border hover:border-primary/50 rounded-lg transition-all text-left"
+                    key={requestType.id}
+                    type="button"
+                    onClick={() => handleRequestTypeSelect(requestType)}
+                    className="group flex items-center gap-4 rounded-xl border border-border bg-card px-4 py-3.5 text-start transition-all hover:border-primary/50 hover:shadow-sm"
                   >
-                    <div className="p-3 bg-primary/10 rounded-lg shrink-0">
-                      <Icon className="w-6 h-6 text-primary" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-semibold text-foreground mb-1">{category.title}</h4>
-                      <p className="text-sm text-muted-foreground">{category.description}</p>
-                    </div>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold text-foreground">{tx(requestType.title)}</span>
+                      <span className="mt-0.5 block text-sm text-muted-foreground">{tx(requestType.description)}</span>
+                    </span>
+                    <ForwardIcon className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
                   </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
+                ))}
+              </div>
+            </section>
+          )}
 
-        {/* Step 2: Request Type Selection */}
-        {currentStep === 2 && selectedCategory && (
-          <div>
-            <h3 className="text-xl font-semibold text-foreground mb-2">Choose Request Type</h3>
-            <p className="text-sm text-muted-foreground mb-6">
-              Select the specific type of request you want to submit
-            </p>
-            <div className="grid grid-cols-1 gap-3">
-              {selectedCategory.requestTypes.map(requestType => (
-                <button
-                  key={requestType.id}
-                  onClick={() => handleRequestTypeSelect(requestType)}
-                  className="flex items-start gap-4 p-4 bg-muted/50 hover:bg-muted border border-border hover:border-primary/50 rounded-lg transition-all text-left"
-                >
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-semibold text-foreground mb-1">{requestType.title}</h4>
-                    <p className="text-sm text-muted-foreground">{requestType.description}</p>
-                  </div>
-                  <ArrowRight className="w-5 h-5 text-muted-foreground shrink-0" />
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+          {currentStep === 3 && selectedRequestType && selectedCategory && (
+            <section>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <span className="rounded-full bg-muted px-2.5 py-1">{tx(selectedCategory.title)}</span>
+              </div>
+              <h3 className="mt-3 text-lg font-semibold text-foreground">{tx(selectedRequestType.title)}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{t('portal.fillRequestInfo')}</p>
+              <div className="mt-6">
+                <DynamicForm
+                  fields={selectedRequestType.fields}
+                  formData={formData}
+                  onChange={handleFormChange}
+                  errors={formErrors}
+                />
+              </div>
+            </section>
+          )}
+        </div>
 
-        {/* Step 3: Form */}
-        {currentStep === 3 && selectedRequestType && (
-          <div>
-            <h3 className="text-xl font-semibold text-foreground mb-2">{selectedRequestType.title}</h3>
-            <p className="text-sm text-muted-foreground mb-6">
-              Fill in the required information for your request
-            </p>
-            <DynamicForm
-              fields={selectedRequestType.fields}
-              formData={formData}
-              onChange={handleFormChange}
-              errors={formErrors}
-            />
-          </div>
-        )}
-
-        {/* Actions */}
-        <div className="flex items-center justify-between mt-8 pt-6 border-t border-border">
+        {/* Footer */}
+        <div className="flex items-center justify-between gap-3 border-t border-border bg-card px-6 py-4">
           <div>
             {currentStep > 1 && (
               <button
+                type="button"
                 onClick={handleBack}
-                className="flex items-center gap-2 px-4 py-2 text-muted-foreground hover:text-foreground transition-colors"
+                className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
-                <ArrowLeft className="w-4 h-4" />
-                Back
+                <BackIcon className="h-4 w-4" />
+                {t('portal.text.back')}
               </button>
             )}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={handleClose}
-              className="px-4 py-2 text-muted-foreground hover:text-foreground transition-colors"
+              className="rounded-lg px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
-              Cancel
+              {t('portal.text.cancel')}
             </button>
             {currentStep === 3 && (
               <button
+                type="button"
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="flex items-center gap-2 px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary-foreground"></div>
-                    Submitting...
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    {t('portal.text.submitting')}
                   </>
                 ) : (
                   <>
-                    <Check className="w-4 h-4" />
-                    Submit Request
+                    <Check className="h-4 w-4" />
+                    {t('portal.text.submit_request')}
                   </>
                 )}
               </button>

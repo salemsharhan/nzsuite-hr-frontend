@@ -1,3 +1,4 @@
+import { uploadRequestAttachments, extractAttachments } from './requestAttachments';
 // TODO: Replace with actual tRPC endpoints when backend is ready
 
 import { RequestStatus } from '../components/common/StatusBadge';
@@ -297,7 +298,7 @@ export const selfServiceApi = {
         text: empReq.review_comments,
         timestamp: empReq.reviewed_at || empReq.submitted_at
       }] : [],
-      attachments: []
+      attachments: extractAttachments(empReq.form_data)
     }));
     
     // Convert leave requests to Request format
@@ -417,7 +418,7 @@ export const selfServiceApi = {
           }
         ],
         comments: [],
-        attachments: []
+        attachments: extractAttachments(empRequest.form_data)
       };
     }
 
@@ -472,12 +473,15 @@ export const selfServiceApi = {
       }
     }
     
+    // Upload any attached files first, so the saved request keeps their links
+    const formDataWithFiles = await uploadRequestAttachments(requestData.formData, employeeId);
+
     // Create employee request
     const empRequest = await employeeRequestService.create({
       employee_id: employeeId,
       request_type: requestTitle,
       request_category: requestData.categoryId.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
-      form_data: requestData.formData,
+      form_data: formDataWithFiles,
       workflow_route: workflowRoute,
       current_approver: workflowRoute.length > 0 ? workflowRoute[0] : 'HR'
     });

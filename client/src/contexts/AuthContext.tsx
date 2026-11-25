@@ -24,10 +24,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     checkSession();
     
     // Listen for auth state changes
+    // Never await Supabase calls inside this callback: supabase-js holds its auth lock
+    // while the callback runs, so awaiting another auth/database call here deadlocks
+    // every later getSession()/signOut() (the app then hangs on "Loading…").
+    // Defer the work until after the callback has returned instead.
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+      (event, session) => {
         if (event === 'SIGNED_IN' && session) {
-          await loadUser();
+          setTimeout(() => {
+            void loadUser();
+          }, 0);
         } else if (event === 'SIGNED_OUT') {
           setUser(null);
         }
@@ -96,14 +102,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
-    setLoading(true);
+    // Drop the user right away; authService.signOut() clears storage first and never hangs.
+    setUser(null);
     try {
       await authService.signOut();
-      setUser(null);
     } catch (error) {
       console.error('Error signing out:', error);
-    } finally {
-      setLoading(false);
     }
   };
 

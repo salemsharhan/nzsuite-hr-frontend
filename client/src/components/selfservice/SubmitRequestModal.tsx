@@ -127,8 +127,13 @@ export const SubmitRequestModal = ({ isOpen, onClose, onSuccess }: SubmitRequest
       handleClose();
     } catch (error) {
       console.error('Failed to submit request:', error);
-      const message = error instanceof Error && error.message ? error.message : t('portal.text.failed_to_submit_request_please_try_again');
-      toast.error(message);
+      // Prefer the server's reason (PostgREST/Storage) over raw JS engine messages,
+      // which on mobile browsers are cryptic.
+      const apiMessage = (error as any)?.response?.data?.message;
+      const ownMessage = error instanceof Error && /^(Could not upload|User not authenticated|Employee ID not found)/.test(error.message)
+        ? error.message
+        : null;
+      toast.error(apiMessage || ownMessage || t('portal.text.failed_to_submit_request_please_try_again'));
     } finally {
       setIsSubmitting(false);
     }

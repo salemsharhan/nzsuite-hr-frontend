@@ -23,7 +23,8 @@ import {
   Globe,
   ClipboardCheck,
   Sun,
-  Moon
+  Moon,
+  IdCard
 } from 'lucide-react';
 import { cn } from '../common/UIComponents';
 
@@ -82,6 +83,7 @@ export const Sidebar = ({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
     { icon: Globe, label: t('layout.immigrationManagement'), href: '/immigration', roles: ['super_admin', 'admin'] },
     { icon: BarChart3, label: t('common.analytics'), href: '/analytics', roles: ['super_admin', 'admin'] },
     { icon: ShieldCheck, label: t('common.admin'), href: '/admin', roles: ['super_admin', 'admin'] },
+    { icon: IdCard, label: t('layout.idCards', { defaultValue: 'ID Cards' }), href: '/id-cards', roles: ['super_admin'] },
     { icon: Settings, label: t('common.settings'), href: '/settings', roles: ['super_admin', 'admin'] },
   ];
 

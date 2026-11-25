@@ -3,6 +3,15 @@ import { uploadRequestAttachments, extractAttachments } from './requestAttachmen
 
 import { RequestStatus } from '../components/common/StatusBadge';
 
+// Dates from the API can be missing (or in a format Safari won't parse); never let that
+// turn a request that was saved into a "failed" error.
+const toValidDate = (value: unknown): Date => {
+  const d = value ? new Date(String(value)) : new Date();
+  return isNaN(d.getTime()) ? new Date() : d;
+};
+const safeDay = (value: unknown) => toValidDate(value).toISOString().split('T')[0];
+const safeTimestamp = (value: unknown) => toValidDate(value).toLocaleString();
+
 export interface EmployeeDashboardData {
   checkInTime: string | null;
   leaveBalance: number;
@@ -403,22 +412,22 @@ export const selfServiceApi = {
       
       // Convert to Request format for compatibility
       return {
-        id: docRequest.id,
-        type: docRequest.document_type,
+        id: docRequest?.id ?? '',
+        type: docRequest?.document_type ?? requestData.formData.documentType ?? 'Document Request',
         category: 'Letters & Certificates',
-        date: new Date(docRequest.requested_at).toISOString().split('T')[0],
-        status: docRequest.status as RequestStatus,
+        date: safeDay(docRequest?.requested_at),
+        status: (docRequest?.status ?? 'Pending') as RequestStatus,
         formData: requestData.formData,
         timeline: [
           {
             id: '1',
             action: 'Submitted',
             actor: 'You',
-            timestamp: new Date(docRequest.requested_at).toLocaleString()
+            timestamp: safeTimestamp(docRequest?.requested_at)
           }
         ],
         comments: [],
-        attachments: extractAttachments(empRequest.form_data)
+        attachments: []
       };
     }
 
@@ -437,18 +446,18 @@ export const selfServiceApi = {
       
       // Convert to Request format for compatibility
       return {
-        id: leaveRequest.id,
+        id: leaveRequest?.id ?? '',
         type: 'Leave Request',
         category: 'Attendance & Leaves',
-        date: new Date(leaveRequest.created_at).toISOString().split('T')[0],
-        status: leaveRequest.status as RequestStatus,
+        date: safeDay(leaveRequest?.created_at),
+        status: (leaveRequest?.status ?? 'Pending') as RequestStatus,
         formData: requestData.formData,
         timeline: [
           {
             id: '1',
             action: 'Submitted',
             actor: 'You',
-            timestamp: new Date(leaveRequest.created_at).toLocaleString()
+            timestamp: safeTimestamp(leaveRequest?.created_at)
           }
         ],
         comments: [],
@@ -488,28 +497,23 @@ export const selfServiceApi = {
     
     // Convert to Request format for compatibility
     return {
-      id: empRequest.id,
-      type: empRequest.request_type,
-      category: empRequest.request_category,
-      date: new Date(empRequest.submitted_at).toISOString().split('T')[0],
-      status: empRequest.status as RequestStatus,
-      currentApprover: empRequest.current_approver,
-      formData: empRequest.form_data,
+      id: empRequest?.id ?? '',
+      type: empRequest?.request_type ?? requestTitle,
+      category: empRequest?.request_category ?? requestData.categoryId,
+      date: safeDay(empRequest?.submitted_at),
+      status: (empRequest?.status ?? 'Pending') as RequestStatus,
+      currentApprover: empRequest?.current_approver,
+      formData: empRequest?.form_data ?? formDataWithFiles,
       timeline: [
         {
           id: '1',
           action: 'Submitted',
           actor: 'You',
-          timestamp: new Date(empRequest.submitted_at).toLocaleString()
+          timestamp: safeTimestamp(empRequest?.submitted_at)
         }
       ],
-      comments: empRequest.review_comments ? [{
-        id: '1',
-        author: 'Admin',
-        text: empRequest.review_comments,
-        timestamp: empRequest.reviewed_at || empRequest.submitted_at
-      }] : [],
-      attachments: []
+      comments: [],
+      attachments: extractAttachments(empRequest?.form_data ?? formDataWithFiles)
     };
   },
 

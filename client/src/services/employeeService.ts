@@ -220,58 +220,134 @@ function mapSupabaseToEmployee(supabaseEmp: any): Employee {
   };
 }
 
+function pickDefined<T extends Record<string, unknown>>(source: T, keys: (keyof T)[]): Partial<T> {
+  const out: Partial<T> = {};
+  for (const key of keys) {
+    if (Object.prototype.hasOwnProperty.call(source, key) && source[key] !== undefined) {
+      out[key] = source[key];
+    }
+  }
+  return out;
+}
+
 // Helper function to map Employee to Supabase format
 function mapEmployeeToSupabase(employee: any): Partial<SupabaseEmployee & { company_id?: string }> {
+  const firstName = employee.first_name ?? employee.firstName;
+  const middleName = employee.middle_name ?? employee.middleName;
+  const lastName = employee.last_name ?? employee.lastName;
+  const arabicFirst = employee.arabic_first_name ?? employee.arabicFirstName;
+  const arabicMiddle = employee.arabic_middle_name ?? employee.arabicMiddleName;
+  const arabicLast = employee.arabic_last_name ?? employee.arabicLastName;
+  const employeeCode = employee.employee_id ?? employee.employeeId;
+  const joinDate = employee.join_date ?? employee.hireDate;
+  const employmentType = employee.employment_type ?? employee.employmentType;
+
   const mapped: any = {
-    employee_id: employee.employee_id || employee.employeeId,
-    first_name: employee.first_name || employee.firstName,
-    middle_name: employee.middle_name || employee.middleName,
-    last_name: employee.last_name || employee.lastName,
-    arabic_first_name: employee.arabic_first_name || employee.arabicFirstName,
-    arabic_middle_name: employee.arabic_middle_name || employee.arabicMiddleName,
-    arabic_last_name: employee.arabic_last_name || employee.arabicLastName,
-    email: employee.email,
-    phone: employee.phone,
-    department: employee.department,
-    designation: employee.designation || employee.position,
-    join_date: employee.join_date || employee.hireDate,
-    status: employee.status || 'Active',
-    employment_type: employee.employment_type || employee.employmentType || 'Full Time',
-    avatar_url: employee.avatar_url
+    ...pickDefined(
+      {
+        employee_id: employeeCode,
+        first_name: firstName,
+        middle_name: middleName,
+        last_name: lastName,
+        // Keep empty string / null so edit can clear or set Arabic names
+        arabic_first_name: arabicFirst === '' ? null : arabicFirst,
+        arabic_middle_name: arabicMiddle === '' ? null : arabicMiddle,
+        arabic_last_name: arabicLast === '' ? null : arabicLast,
+        email: employee.email,
+        phone: employee.phone,
+        department: employee.department,
+        designation: employee.designation || employee.position,
+        join_date: joinDate,
+        status: employee.status,
+        employment_type: employmentType,
+        avatar_url: employee.avatar_url,
+        company_id: employee.company_id,
+        department_id: employee.department_id,
+        role_id: employee.role_id,
+        job_id: employee.job_id,
+        salary: employee.salary,
+        base_salary: employee.base_salary,
+        on_paper_salary: employee.on_paper_salary,
+        housing_allowance: employee.housing_allowance,
+        transport_allowance: employee.transport_allowance,
+        meal_allowance: employee.meal_allowance,
+        medical_allowance: employee.medical_allowance,
+        other_allowances: employee.other_allowances,
+        work_location: employee.work_location,
+        reporting_manager_id: employee.reporting_manager_id,
+        notes: employee.notes,
+        alternate_phone: employee.alternate_phone,
+        date_of_birth: employee.date_of_birth,
+        gender: employee.gender,
+        marital_status: employee.marital_status,
+        nationality: employee.nationality,
+        address: employee.address,
+        city: employee.city,
+        state: employee.state,
+        country: employee.country,
+        postal_code: employee.postal_code,
+        emergency_contact_name: employee.emergency_contact_name,
+        emergency_contact_phone: employee.emergency_contact_phone,
+        emergency_contact_relationship: employee.emergency_contact_relationship,
+        external_id: employee.external_id
+      },
+      [
+        'employee_id',
+        'first_name',
+        'middle_name',
+        'last_name',
+        'arabic_first_name',
+        'arabic_middle_name',
+        'arabic_last_name',
+        'email',
+        'phone',
+        'department',
+        'designation',
+        'join_date',
+        'status',
+        'employment_type',
+        'avatar_url',
+        'company_id',
+        'department_id',
+        'role_id',
+        'job_id',
+        'salary',
+        'base_salary',
+        'on_paper_salary',
+        'housing_allowance',
+        'transport_allowance',
+        'meal_allowance',
+        'medical_allowance',
+        'other_allowances',
+        'work_location',
+        'reporting_manager_id',
+        'notes',
+        'alternate_phone',
+        'date_of_birth',
+        'gender',
+        'marital_status',
+        'nationality',
+        'address',
+        'city',
+        'state',
+        'country',
+        'postal_code',
+        'emergency_contact_name',
+        'emergency_contact_phone',
+        'emergency_contact_relationship',
+        'external_id'
+      ]
+    )
   };
-  
-  // Include additional fields that might be in the employee object
-  if (employee.company_id !== undefined) mapped.company_id = employee.company_id;
-  if (employee.department_id !== undefined) mapped.department_id = employee.department_id;
-  if (employee.role_id !== undefined) mapped.role_id = employee.role_id;
-  if (employee.job_id !== undefined) mapped.job_id = employee.job_id;
-  if (employee.salary !== undefined) mapped.salary = employee.salary;
-  if (employee.base_salary !== undefined) mapped.base_salary = employee.base_salary;
-  if (employee.on_paper_salary !== undefined) mapped.on_paper_salary = employee.on_paper_salary;
-  if (employee.housing_allowance !== undefined) mapped.housing_allowance = employee.housing_allowance;
-  if (employee.transport_allowance !== undefined) mapped.transport_allowance = employee.transport_allowance;
-  if (employee.meal_allowance !== undefined) mapped.meal_allowance = employee.meal_allowance;
-  if (employee.medical_allowance !== undefined) mapped.medical_allowance = employee.medical_allowance;
-  if (employee.other_allowances !== undefined) mapped.other_allowances = employee.other_allowances;
-  if (employee.work_location !== undefined) mapped.work_location = employee.work_location;
-  if (employee.reporting_manager_id !== undefined) mapped.reporting_manager_id = employee.reporting_manager_id;
-  if (employee.notes !== undefined) mapped.notes = employee.notes;
-  if (employee.phone !== undefined) mapped.phone = employee.phone;
-  if (employee.alternate_phone !== undefined) mapped.alternate_phone = employee.alternate_phone;
-  if (employee.date_of_birth !== undefined) mapped.date_of_birth = employee.date_of_birth;
-  if (employee.gender !== undefined) mapped.gender = employee.gender;
-  if (employee.marital_status !== undefined) mapped.marital_status = employee.marital_status;
-  if (employee.nationality !== undefined) mapped.nationality = employee.nationality;
-  if (employee.address !== undefined) mapped.address = employee.address;
-  if (employee.city !== undefined) mapped.city = employee.city;
-  if (employee.state !== undefined) mapped.state = employee.state;
-  if (employee.country !== undefined) mapped.country = employee.country;
-  if (employee.postal_code !== undefined) mapped.postal_code = employee.postal_code;
-  if (employee.emergency_contact_name !== undefined) mapped.emergency_contact_name = employee.emergency_contact_name;
-  if (employee.emergency_contact_phone !== undefined) mapped.emergency_contact_phone = employee.emergency_contact_phone;
-  if (employee.emergency_contact_relationship !== undefined) mapped.emergency_contact_relationship = employee.emergency_contact_relationship;
-  if (employee.external_id !== undefined) mapped.external_id = employee.external_id;
-  
+
+  // Defaults only when creating (employee_id present and no status/employment_type)
+  if (mapped.status === undefined && employeeCode) {
+    mapped.status = 'Active';
+  }
+  if (mapped.employment_type === undefined && (firstName || lastName || employee.email)) {
+    mapped.employment_type = 'Full Time';
+  }
+
   return mapped;
 }
 

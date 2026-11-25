@@ -1,12 +1,24 @@
-import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
 import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
-GlobalWorkerOptions.workerSrc = pdfjsWorker;
+// pdfjs-dist v6 uses the ES2025 `Iterator` global at load time, which older iOS Safari
+// (< 18.4) lacks. Load it only when a PDF is actually read, so it can't break the
+// whole app on those phones.
+let pdfjsPromise: Promise<typeof import('pdfjs-dist')> | null = null;
+const loadPdfjs = () => {
+  if (!pdfjsPromise) {
+    pdfjsPromise = import('pdfjs-dist').then((mod) => {
+      mod.GlobalWorkerOptions.workerSrc = pdfjsWorker;
+      return mod;
+    });
+  }
+  return pdfjsPromise;
+};
 
 /**
  * Extract plain text from a single attendance PDF (all pages).
  */
 export async function extractTextFromAttendancePdf(file: File): Promise<string> {
+  const { getDocument } = await loadPdfjs();
   const buffer = await file.arrayBuffer();
   const pdf = await getDocument({ data: buffer }).promise;
   const pageTexts: string[] = [];

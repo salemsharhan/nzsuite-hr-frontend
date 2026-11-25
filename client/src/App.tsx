@@ -37,6 +37,7 @@ import ImmigrationManagementPage from "./pages/ImmigrationManagementPage";
 import EmployeeAttendancePage from "./pages/EmployeeAttendancePage";
 import EmployeeTimesheetPage from "./pages/EmployeeTimesheetPage";
 import LoginPage from "./pages/LoginPage";
+import IdCardsPage from "./pages/IdCardsPage";
 import './utils/i18n';
 
 // Placeholder pages for routes not yet implemented
@@ -84,6 +85,7 @@ function Router() {
             <Route path="/settings" component={SettingsPage} />
             <Route path="/hiring-checklist" component={HiringChecklistPage} />
             <Route path="/roles-permissions" component={RolesPermissionsPage} />
+            <Route path="/id-cards" component={IdCardsPage} />
             
             {/* Fallback */}
             <Route component={NotFound} />

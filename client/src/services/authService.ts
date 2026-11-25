@@ -1,5 +1,16 @@
 import { supabase } from './supabase';
 
+/** Reject if `promise` has not settled within `ms` (supabase auth calls can hang on the auth lock). */
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`Timed out after ${ms} ms`)), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
+
 export type UserRole = 'super_admin' | 'admin' | 'employee';
 
 export interface User {
@@ -156,25 +167,23 @@ class AuthService {
   }
 
   async signOut(): Promise<void> {
+    // Clear the app's own copy of the session first, so the user is signed out of the
+    // app even if Supabase's signOut() is slow or stuck on its auth lock.
+    for (const store of [sessionStorage, localStorage]) {
+      ['user', 'access_token', 'refresh_token', 'employee_data', 'manus-runtime-user-info'].forEach((k) =>
+        store.removeItem(k),
+      );
+    }
     try {
-      await supabase.auth.signOut();
-      sessionStorage.removeItem('user');
-      sessionStorage.removeItem('access_token');
-      sessionStorage.removeItem('refresh_token');
-      sessionStorage.removeItem('employee_data');
-      localStorage.removeItem('user');
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('refresh_token');
-      localStorage.removeItem('manus-runtime-user-info');
+      await withTimeout(supabase.auth.signOut(), 3_000);
     } catch (error) {
       console.error('Error during sign out:', error);
-      // Even if there's an error, clear local storage
-      sessionStorage.removeItem('user');
-      sessionStorage.removeItem('access_token');
-      sessionStorage.removeItem('employee_data');
-      localStorage.removeItem('user');
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('manus-runtime-user-info');
+    }
+    // If Supabase could not finish, remove its stored session too.
+    for (const store of [localStorage, sessionStorage]) {
+      Object.keys(store)
+        .filter((k) => k.startsWith('sb-') && k.endsWith('-auth-token'))
+        .forEach((k) => store.removeItem(k));
     }
   }
 
@@ -186,10 +195,11 @@ class AuthService {
         return JSON.parse(storedUser);
       }
 
-      // Get current session from Supabase
-      const { data: { session }, error } = await supabase.auth.getSession();
-      
-      if (error || !session) {
+      // Get current session from Supabase (bounded: getSession() can wait on the auth lock)
+      const result = await withTimeout(supabase.auth.getSession(), 5_000).catch(() => null);
+      const session = result?.data.session;
+
+      if (!result || result.error || !session) {
         return null;
       }
 

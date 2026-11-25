@@ -22,6 +22,11 @@ export default defineConfig({
   root: path.resolve(import.meta.dirname, "client"),
   publicDir: path.resolve(import.meta.dirname, "client", "public"),
   assetsInclude: ["**/*.xlsx"],
+  optimizeDeps: {
+    // harfbuzzjs loads harfbuzz.wasm relative to its own file; pre-bundling moves the
+    // JS into .vite/deps without the wasm, so the dev server would answer with HTML.
+    exclude: ["harfbuzzjs"],
+  },
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,

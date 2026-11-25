@@ -13,8 +13,18 @@ export interface RequestAttachment {
 
 const BUCKET = 'documents';
 
+// Some mobile pickers (camera, cloud drives, in-app browsers) hand back Blob-like objects
+// that fail `instanceof File`; accept anything Blob-shaped with a name.
 const isFile = (value: unknown): value is File =>
-  typeof File !== 'undefined' && value instanceof File;
+  (typeof File !== 'undefined' && value instanceof File) ||
+  (typeof Blob !== 'undefined' && value instanceof Blob && typeof (value as File).name === 'string');
+
+const extFor = (file: File): string => {
+  const name = file.name || '';
+  if (name.includes('.')) return (name.split('.').pop() || 'bin').toLowerCase();
+  const sub = (file.type || '').split('/')[1];
+  return sub ? sub.replace(/[^a-z0-9]/gi, '').toLowerCase() || 'bin' : 'bin';
+};
 
 export const uploadRequestAttachments = async (
   formData: Record<string, any>,
@@ -29,7 +39,7 @@ export const uploadRequestAttachments = async (
 
     const uploaded: RequestAttachment[] = [];
     for (const file of files) {
-      const ext = file.name.includes('.') ? file.name.split('.').pop() : 'bin';
+      const ext = extFor(file);
       const path = `employee-requests/${employeeId}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
       const { error } = await supabase.storage

@@ -584,7 +584,11 @@ export default function EmployeeCreatePage() {
       setSavingEmployee(true);
       const payload: any = {
         first_name: newEmployee.first_name,
+        middle_name: newEmployee.middle_name || null,
         last_name: newEmployee.last_name,
+        arabic_first_name: newEmployee.arabic_first_name?.trim() || null,
+        arabic_middle_name: newEmployee.arabic_middle_name?.trim() || null,
+        arabic_last_name: newEmployee.arabic_last_name?.trim() || null,
         email,
         phone: newEmployee.phone || null,
         alternate_phone: newEmployee.alternate_phone || null,

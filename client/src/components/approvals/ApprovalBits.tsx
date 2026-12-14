@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDistanceToNow } from 'date-fns';
 import { ar as arLocale } from 'date-fns/locale';
-import { ArrowUpCircle, CheckCircle2, FileCheck2, FileSearch, Loader2, Send, XCircle } from 'lucide-react';
+import { ArrowUpCircle, CheckCircle2, FileCheck2, FileSearch, Loader2, RotateCw, Send, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -149,6 +149,7 @@ const ACTION_ICON: Record<ApprovalAction, typeof CheckCircle2> = {
   to_hr: FileSearch,
   docs_received: Send,
   ready: FileCheck2,
+  resend_gm: RotateCw,
 };
 
 export function ApprovalActionIcon({ action, className }: { action: ApprovalAction; className?: string }) {
@@ -182,7 +183,14 @@ export function ApprovalActionDialog({
     try {
       setBusy(true);
       const res = await approvalFlowService.act(approval.id, action, note);
-      toast.success(L.t('approvalFlow.toast.done', { ref: res.ref_no, stage: L.stage(res.to), defaultValue: `#${res.ref_no}: ${res.to}` }));
+      if (res.whatsapp_sent === false) {
+        // The step was saved, but WhatsApp did not take the poll (e.g. the WhatsApp session is down)
+        toast.error(L.t('approvalFlow.toast.resendNotDelivered', { ref: res.ref_no, defaultValue: `#${res.ref_no}: WhatsApp did not accept the message` }), { duration: 10000 });
+      } else if (res.resent) {
+        toast.success(L.t('approvalFlow.toast.resent', { ref: res.ref_no, defaultValue: `#${res.ref_no}: resent to the GM` }));
+      } else {
+        toast.success(L.t('approvalFlow.toast.done', { ref: res.ref_no, stage: L.stage(res.to), defaultValue: `#${res.ref_no}: ${res.to}` }));
+      }
       setNote('');
       onOpenChange(false);
       onDone?.();
@@ -215,7 +223,9 @@ export function ApprovalActionDialog({
             placeholder={
               action === 'to_hr'
                 ? L.t('approvalFlow.dialog.notePlaceholderDocs', { defaultValue: 'Which documents are needed?' })
-                : L.t('approvalFlow.dialog.notePlaceholder', { defaultValue: 'Shown to the employee and HR on WhatsApp' })
+                : action === 'resend_gm'
+                  ? L.t('approvalFlow.dialog.notePlaceholderResend', { defaultValue: 'Optional line added to the GM poll' })
+                  : L.t('approvalFlow.dialog.notePlaceholder', { defaultValue: 'Shown to the employee and HR on WhatsApp' })
             }
           />
           <p className="text-xs text-muted-foreground">{L.t('approvalFlow.dialog.info')}</p>

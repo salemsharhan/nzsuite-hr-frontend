@@ -1524,7 +1524,8 @@
       "to_hr": "Request documents from employee (via HR)",
       "docs_received": "Documents received → back to GM",
       "ready": "Document ready",
-      "to_gm": "Forward to GM"
+      "to_gm": "Forward to GM",
+      "resend_gm": "Resend to GM"
     },
     "short": {
       "approve": "Approve",
@@ -1533,7 +1534,8 @@
       "docs_received": "Docs received",
       "ready": "Document ready",
       "cannot_issue": "Cannot issue",
-      "to_gm": "To GM"
+      "to_gm": "To GM",
+      "resend_gm": "Resend to GM"
     },
     "kind": {
       "leave": "Leave",
@@ -1601,14 +1603,17 @@
       "notePlaceholderDocs": "Which documents are needed?",
       "notePlaceholder": "Shown to the employee and HR on WhatsApp",
       "info": "The GM, HR and the employee are notified on WhatsApp, and any open WhatsApp poll for this request is closed.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "notePlaceholderResend": "Optional line added to the GM poll"
     },
     "toast": {
       "done": "#{{ref}}: {{stage}} — WhatsApp notifications sent",
       "failed": "Action failed",
       "loadFailed": "Failed to load approvals",
       "fulfilledNotified": "#{{ref}}: employee notified on WhatsApp",
-      "fulfilledNotifyFailed": "Fulfilled, but the WhatsApp update failed: {{error}}"
+      "fulfilledNotifyFailed": "Fulfilled, but the WhatsApp update failed: {{error}}",
+      "resent": "#{{ref}}: resent to the GM on WhatsApp",
+      "resendNotDelivered": "#{{ref}}: WhatsApp did not accept the message — the GM did not get it. Check the WhatsApp connection and try again."
     },
     "pipeline": {
       "gm": "GM",
@@ -1668,7 +1673,8 @@
       "waHint": "You will receive updates on WhatsApp.",
       "progress": "Progress",
       "inProgress": "In progress"
-    }
+    },
+    "historyResent": "Resent to the GM on WhatsApp by {{name}}"
   },
   "portal": {
     "text": {

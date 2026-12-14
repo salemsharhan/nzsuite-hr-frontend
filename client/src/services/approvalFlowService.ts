@@ -19,7 +19,8 @@ export type ApprovalStage =
   | 'rejected'
   | 'cancelled';
 
-export type ApprovalAction = 'approve' | 'reject' | 'to_gm' | 'to_hr' | 'docs_received' | 'ready';
+/** resend_gm: send the GM poll again (e.g. WhatsApp did not deliver it); the stage does not change. */
+export type ApprovalAction = 'approve' | 'reject' | 'to_gm' | 'to_hr' | 'docs_received' | 'ready' | 'resend_gm';
 export type ApprovalSourceTable = 'leave_requests' | 'employee_requests' | 'document_requests';
 export type ApprovalKind = 'leave' | 'request' | 'document';
 
@@ -95,12 +96,13 @@ export const ACTION_META: Record<ApprovalAction, { label: string; variant: 'defa
   to_hr: { label: 'Send to HR for documents', variant: 'outline' },
   docs_received: { label: 'Documents received → back to GM', variant: 'default' },
   ready: { label: 'Document ready', variant: 'default' },
+  resend_gm: { label: 'Resend to GM', variant: 'outline' },
 };
 
 /** Actions possible at each stage (mirrors the n8n engine). */
 export function actionsForStage(stage: ApprovalStage): ApprovalAction[] {
   if (stage === 'pending_dept_head') return ['approve', 'to_gm', 'reject'];
-  if (stage === 'pending_gm') return ['approve', 'to_hr', 'reject'];
+  if (stage === 'pending_gm') return ['approve', 'to_hr', 'reject', 'resend_gm'];
   if (stage === 'pending_hr_docs') return ['docs_received', 'reject'];
   if (stage === 'pending_hr_doc_prep') return ['ready', 'reject'];
   return [];
@@ -226,7 +228,8 @@ export const approvalFlowService = {
       throw new Error(message);
     }
     if (data && data.ok === false) throw new Error(data.error || 'Action failed');
-    return data as { ok: true; approval_id: string; ref_no: number; from: ApprovalStage; to: ApprovalStage };
+    // whatsapp_sent: present when the action sent a WhatsApp poll (false = WhatsApp did not accept it)
+    return data as { ok: true; approval_id: string; ref_no: number; from: ApprovalStage; to: ApprovalStage; resent?: boolean; whatsapp_sent?: boolean };
   },
 
   /** Live updates (WhatsApp votes, other admins). Returns an unsubscribe function. */

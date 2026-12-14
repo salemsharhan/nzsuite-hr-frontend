@@ -2,7 +2,8 @@
 // The decision is executed by the same n8n engine that handles the WhatsApp polls, so the app,
 // the GM/HR WhatsApp polls and the employee notifications always stay in sync.
 //
-// POST { approval_id, action: 'approve'|'reject'|'to_gm'|'to_hr'|'docs_received'|'ready', note? }
+// POST { approval_id, action: 'approve'|'reject'|'to_gm'|'to_hr'|'docs_received'|'ready'|'resend_gm', note? }
+// resend_gm sends the GM poll again (pending_gm only), e.g. when WhatsApp did not deliver it.
 // Caller must be an active super_admin, or an admin of the request's company.
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 
@@ -15,7 +16,7 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
 
-const ACTIONS = new Set(['approve', 'reject', 'to_gm', 'to_hr', 'docs_received', 'ready'])
+const ACTIONS = new Set(['approve', 'reject', 'to_gm', 'to_hr', 'docs_received', 'ready', 'resend_gm'])
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })

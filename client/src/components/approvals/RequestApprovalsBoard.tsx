@@ -41,6 +41,7 @@ function historyText(h: ApprovalHistoryEntry, L: ReturnType<typeof useApprovalLa
   const t = L.t;
   if (h.event === 'received') return t('approvalFlow.historyReceived');
   if (h.event === 'no_gm_whatsapp_configured') return t('approvalFlow.historyNoGm');
+  if (h.event === 'resent_to_gm') return t('approvalFlow.historyResent', { name: h.actor ?? 'Admin' });
   const who =
     h.by === 'app'
       ? t('approvalFlow.by.app', { name: h.actor ?? 'Admin' })
